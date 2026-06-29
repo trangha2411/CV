@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Aussie Sales CV!</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+        }
+
+        p {
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            margin: 10px 0;
+            width: 100%;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: left;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-center {
+            text-align: center;
+            width: auto;
+            min-width: 150px;
+        }
+
+        /* Feedback Section */
+        #feedback-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .correct-feedback {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect-feedback {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Lists */
+        ul {
+            text-align: left;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        </div>
+
+    <script>
+        // Game Data Content
+        const gameData = [
+            {
+                title: "Level 1: Personal Details",
+                scenario: "Leo is writing the top part of his CV. What information should he include to match Australian standards?",
+                options: [
+                    {
+                        text: "Name, Age, Photo, Marital Status, and Visa Status.",
+                        isCorrect: false,
+                        feedback: "Try again! In Australia, you should NOT include your age, photo, or marital status. Employers only need to know how to contact you."
+                    },
+                    {
+                        text: "Name, Phone Number, Email Address, City/Suburb, and LinkedIn profile.",
+                        isCorrect: true,
+                        feedback: "Excellent! Australian CVs keep personal details simple. Your contact information is all they need at the top."
+                    }
+                ]
+            },
+            {
+                title: "Level 2: The Professional Summary",
+                scenario: "Leo needs to write a short paragraph at the beginning of his CV to introduce himself. Which one is best for a Sales Consultant?",
+                options: [
+                    {
+                        text: "\"Friendly and organized customer service professional with 2 years of retail experience. I love helping customers and reaching sales targets.\"",
+                        isCorrect: true,
+                        feedback: "Great choice! This summary uses professional vocabulary (customer service, retail, sales targets) and sounds very positive."
+                    },
+                    {
+                        text: "\"I like shopping very much. I want to work in your shop because I need money to pay for my studies in Australia.\"",
+                        isCorrect: false,
+                        feedback: "Try again. This is too informal. You should focus on what you can do for the company, not just why you need the money!"
+                    }
+                ]
+            },
+            {
+                title: "Level 3: Describing Experience",
+                scenario: "Leo is writing about his last job as a Shop Assistant in his home country. How should he describe his daily duties?",
+                options: [
+                    {
+                        text: "\"I talked to people in the shop. I sold clothes. I cleaned the floor.\"",
+                        isCorrect: false,
+                        feedback: "Try again. The grammar is okay, but the sentences are too simple. A good CV uses strong action verbs."
+                    },
+                    {
+                        text: "\"Greeted customers, answered questions about products, and processed cash and card payments accurately.\"",
+                        isCorrect: true,
+                        feedback: "Perfect! Using action verbs like 'greeted', 'answered', and 'processed' makes Leo sound professional and capable."
+                    }
+                ]
+            },
+            {
+                title: "Level 4: Choosing the Right Skills",
+                scenario: "Leo needs to list his top skills. Which list is the best match for a Sales Consultant role?",
+                options: [
+                    {
+                        text: "Cooking, driving, watching movies, speaking two languages.",
+                        isCorrect: false,
+                        feedback: "Try again. While speaking two languages is great, cooking and driving are usually not relevant for a retail sales job."
+                    },
+                    {
+                        text: "Clear communication, teamwork, handling customer complaints, cash handling.",
+                        isCorrect: true,
+                        feedback: "Spot on! These are 'transferable skills' that every retail manager looks for in a Sales Consultant."
+                    }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        const container = document.getElementById('game-container');
+
+        // Render Start Screen
+        function loadStartScreen() {
+            container.innerHTML = `
+                <h1>Build Your Aussie Sales CV!</h1>
+                <p>Meet Leo. He is an international student looking for a part-time job as a Sales Consultant in Australia.</p>
+                <p>Help him choose the best information for his CV. Let's get started!</p>
+                <button class="btn btn-center" onclick="loadLevel()">Start Game</button>
+            `;
+        }
+
+        // Render Current Level
+        function loadLevel() {
+            const levelData = gameData[currentLevel];
+            
+            // Randomize options so the correct answer isn't always in the same place
+            const options = [...levelData.options];
+            options.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = `
+                <h2>${levelData.title}</h2>
+                <p>${levelData.scenario}</p>
+                <div id="options-container">
+                    <button class="btn" onclick="checkAnswer(${options[0].isCorrect}, '${options[0].feedback.replace(/'/g, "\\'")}')">${options[0].text}</button>
+                    <button class="btn" onclick="checkAnswer(${options[1].isCorrect}, '${options[1].feedback.replace(/'/g, "\\'")}')">${options[1].text}</button>
+                </div>
+                <div id="feedback-container"></div>
+                <div id="next-button-container" style="margin-top: 20px; display: none;">
+                    <button class="btn btn-center" onclick="nextLevel()">Next Level</button>
+                </div>
+            `;
+        }
+
+        // Check Answer and Provide Feedback
+        function checkAnswer(isCorrect, feedbackText) {
+            const feedbackContainer = document.getElementById('feedback-container');
+            const nextButtonContainer = document.getElementById('next-button-container');
+            const optionButtons = document.querySelectorAll('#options-container .btn');
+            
+            feedbackContainer.style.display = 'block';
+            feedbackContainer.innerText = feedbackText;
+
+            if (isCorrect) {
+                feedbackContainer.className = 'correct-feedback';
+                nextButtonContainer.style.display = 'block';
+                // Disable options once correct
+                optionButtons.forEach(btn => btn.disabled = true);
+            } else {
+                feedbackContainer.className = 'incorrect-feedback';
+                nextButtonContainer.style.display = 'none';
+            }
+        }
+
+        // Move to the next level or end screen
+        function nextLevel() {
+            currentLevel++;
+            if (currentLevel < gameData.length) {
+                loadLevel();
+            } else {
+                loadEndScreen();
+            }
+        }
+
+        // Render End Screen
+        function loadEndScreen() {
+            container.innerHTML = `
+                <h2>Fantastic job!</h2>
+                <p>You helped Leo write a perfect Australian CV. He just got a call for a job interview!</p>
+                <hr style="border: 1px solid #eee; margin: 20px 0;">
+                <h3>Your CV Takeaways:</h3>
+                <ul>
+                    <li><strong>No photos or age</strong> on Australian CVs.</li>
+                    <li>Use a <strong>positive, professional summary</strong>.</li>
+                    <li>Start bullet points with <strong>action verbs</strong>.</li>
+                    <li>List skills that <strong>match the job</strong>.</li>
+                </ul>
+                <button class="btn btn-center" onclick="restartGame()">Play Again</button>
+            `;
+        }
+
+        // Restart Game
+        function restartGame() {
+            currentLevel = 0;
+            loadStartScreen();
+        }
+
+        // Initialize the game when the page loads
+        loadStartScreen();
+    </script>
+</body>
+</html>
