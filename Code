@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CV Quest: Australia Job Market Explorer (Prototype)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --accent: #2a7bf6;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: Inter, system-ui, Arial, sans-serif; background: var(--bg); color: #111; }
+    header { padding: 16px; text-align: center; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 6px 14px rgba(0,0,0,.05);
+      border: 1px solid #e5e7eb;
+    }
+    .locations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .location {
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      transition: transform .1s ease, border-color .2s;
+    }
+    .location:hover { transform: scale(1.01); }
+    .location.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42,123,246,.15); }
+    .location h3 { font-size: 0.95rem; margin: 6px 0 4px; }
+    .location p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+    .tasks { display: grid; gap: 8px; }
+    .task {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+    }
+    .task label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .bullets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bullet {
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .bullet.selected { background: #e0f2fe; border-color: #93c5fd; }
+    #progress { height: 10px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
+    #progress > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #2f8cff); }
+
+    .aside { display: flex; flex-direction: column; gap: 12px; }
+
+    .hint { font-size: 0.92rem; color: var(--muted); }
+    .btn { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.ghost { background: #f1f5f9; color: #1f2937; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CV Quest: Australia Job Market Explorer (Prototype)</h1>
+    <p class="hint" aria-live="polite">Select three bullets that best showcase your customer service and sales impact in an Australian retail context.</p>
+  </header>
+
+  <main>
+    <!-- Left: Locations / Journey Map -->
+    <section class="card" aria-label="Locations">
+      <h2 style="margin-top:0;">Journey Map</h2>
+      <div class="locations" role="group" aria-label="Locations">
+        <div class="location" data-id="shopfront" tabindex="0" aria-label="Shopfront / Retail">
+          <h3>Shopfront</h3>
+          <p>Face-to-face sales, till handling</p>
+        </div>
+        <div class="location" data-id="warehouse" tabindex="0" aria-label="Warehouse / Inventory">
+          <h3>Warehouse</h3>
+          <p>Stock knowledge, order accuracy</p>
+        </div>
+        <div class="location" data-id="online" tabindex="0" aria-label="Online / Digital Sales">
+          <h3>Online</h3>
+          <p>Product listing, CX tweaks</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Task Area -->
+    <section class="card aside" aria-label="Tasks and Bullets">
+      <div id="progressWrap" aria-label="Progress" style="display:flex; align-items:center; gap:12px;">
+        <div id="progress" style="flex:1;"><span></span></div>
+        <div id="progressText" class="hint" style="min-width:120px; text-align:right;">0/3 selected</div>
+      </div>
+
+      <div class="task" id="taskHeader" aria-live="polite">
+        <label>Current Task</label>
+        <div id="taskPrompt" class="hint" style="font-size:0.95rem;">Choose bullets to build a tailored line for this location.</div>
+      </div>
+
+      <div class="task" aria-label="Bullets to choose">
+        <label>Available bullets (choose 3):</label>
+        <div class="bullets" id="bulletsGrid">
+          <!-- bullets populated by JS -->
+        </div>
+      </div>
+
+      <div class="task" aria-label="Actions">
+        <button class="btn ghost" id="hintBtn" type="button" aria-label="Show hint">Show a tip</button>
+        <button class="btn primary" id="submitBtn" type="button" aria-label="Submit selection" disabled>Submit selection</button>
+      </div>
+
+      <div class="hint" id="feedback" role="status" aria-live="polite" style="min-height:44px;"></div>
+    </section>
+  </main>
+
+  <script>
+    // Simple prototype data
+    const bulletsBank = [
+      "Provided friendly customer service and resolved complaints promptly",
+      "Upsold products leading to X% increase in daily revenue",
+      "Handled POS transactions accurately with 100% till balance",
+      "Maintained product knowledge across 150+ SKUs",
+      "Achieved daily target of assisting 40+ customers",
+      "Processed returns and exchanges efficiently with positive feedback",
+      "Documented customer preferences for repeat visits",
+      "Collaborated with team to run promotions and visual merchandising"
+    ];
+
+    // Simple per-location prompts (Australian retail flavor)
+    const locationPrompts = {
+      shopfront: "Craft a bullet line that shows impact in a shopfront retail context.",
+      warehouse: "Show how you contributed to stock handling or customer experience indirectly.",
+      online: "Highlight online or omni-channel actions that improved CX."
+    };
+
+    let selected = [];
+    let currentLocation = "shopfront";
+
+    // Init
+    const bulletsGrid = document.getElementById('bulletsGrid');
+    const locationEls = Array.from(document.querySelectorAll('.location'));
+    const taskHeader = document.getElementById('taskHeader');
+    const taskPrompt = document.getElementById('taskPrompt');
+    const progressEl = document.querySelector('#progress > span');
+    const progressText = document.getElementById('progressText');
+    const submitBtn = document.getElementById('submitBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const feedback = document.getElementById('feedback');
+    const locationTitle = document.querySelectorAll('.location');
+
+    function renderBullets() {
+      bulletsGrid.innerHTML = '';
+      // shuffle a bit for variety
+      const pool = bulletsBank
+        .slice()
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 6);
+      pool.forEach((text, idx) => {
+        const div = document.createElement('div');
+        div.className = 'bullet';
+        div.tabIndex = 0;
+        div.textContent = text;
+        div.setAttribute('data-index', idx);
+        div.addEventListener('click', toggleBullet);
+        bulletsGrid.appendChild(div);
+      });
+    }
+
+    function updateUIState() {
+      // show current location prompt
+      taskPrompt.textContent = locationPrompts[currentLocation];
+      // update countdown
+      progressEl.style.width = (selected.length / 3 * 100) + '%';
+      progressText.textContent = `${selected.length}/3 selected`;
+      submitBtn.disabled = selected.length !== 3;
+      // update active location visuals
+      locationEls.forEach(el => {
+        el.classList.toggle('active', el.dataset.id === currentLocation);
+      });
+    }
+
+    function toggleBullet(e) {
+      const el = e.currentTarget;
+      const idx = Number(el.dataset.index);
+      const isSelected = el.classList.contains('selected');
+      if (isSelected) {
+        el.classList.remove('selected');
+        selected = selected.filter(i => i !== idx);
+      } else {
+        if (selected.length >= 3) {
+          // simple limit: replace oldest
+          const first = document.querySelector('.bullet.selected');
+          if (first) first.classList.remove('selected');
+          selected.shift();
+        }
+        el.classList.add('selected');
+        selected.push(idx);
+      }
+      updateUIState();
+    }
+
+    // Handlers
+    function handleLocationClick(e) {
+      const id = e.currentTarget.dataset.id;
+      currentLocation = id;
+      // reset selections for demo simplicity (optional)
+      selected = [];
+      // clear selections visuals
+      document.querySelectorAll('.bullet').forEach(b => b.classList.remove('selected'));
+      updateUIState();
+    }
+
+    function showHint() {
+      // Very basic tip
+      feedback.textContent = "Tip: Use action-oriented verbs and include a result or metric where possible. Australian CVs often show KPI targets.";
+      setTimeout(() => { feedback.textContent = ''; }, 3500);
+    }
+
+    function submitSelection() {
+      // Build a simple tailored line from selected bullets
+      if (selected.length !== 3) return;
+      const chosen = document.querySelectorAll('.bullet.selected');
+      const bullets = Array.from(chosen).map(b => b.textContent);
+      // Simple heuristic: pick one with a metric-like phrase if present, else join main verbs
+      const tailored = bullets
+        .map(t => t
+          .replace(/定/g, '') // placeholder for safety
+        )
+        .join(' | ');
+      const finalLine = `For ${capitalize(currentLocation)}: ${tailored} (Australian context)`;
+      feedback.innerHTML = `Crafted CV line: "<em>${finalLine}</em>". You can copy this into your CV.`;
+      // disable further edits for demo
+      submitBtn.disabled = true;
+    }
+
+    function capitalize(s) {
+      if (!s) return s;
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // Init wiring
+    locationEls.forEach(el => el.addEventListener('click', handleLocationClick));
+    locationEls.forEach(el => el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleLocationClick({ currentTarget: el }); }
+    }));
+
+    hintBtn.addEventListener('click', showHint);
+    submitBtn.addEventListener('click', submitSelection);
+
+    // Kickoff
+    renderBullets();
+    updateUIState();
+  </script>
+</body>
+</html>
